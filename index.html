@@ -1062,6 +1062,17 @@ const TRAINER = params.has('trener');
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{activated:null,flips:[]}}catch{return {activated:null,flips:[]}}}
 let state = load();
 function save(){ if(!TRAINER) localStorage.setItem(KEY,JSON.stringify(state)); }
+/* Notifikace pro trenéra přes ntfy.sh (aplikace ntfy, odběr tématu NTFY_TOPIC).
+   Neposílá se v režimu ?trener, na localhostu ani na zařízení ztišeném přes ?ticho. */
+const NTFY_TOPIC = 'kb-lekce-931d633a7c22';
+const MUTE_KEY = 'kb-lekce-ticho';
+if (params.has('ticho')) localStorage.setItem(MUTE_KEY,'1');
+if (params.has('hlasite')) localStorage.removeItem(MUTE_KEY);
+function notify(title,msg,tags){
+  if (TRAINER || localStorage.getItem(MUTE_KEY) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  const q=new URLSearchParams({title,tags:tags||'muscle'});
+  fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q,{method:'POST',body:msg,keepalive:true}).catch(()=>{});
+}
 const showingBack = new Set();
 
 function flipped(){ return TRAINER ? LESSONS.length : state.flips.length; }
@@ -1120,7 +1131,7 @@ function onCard(i,el){
   if(!canFlipNext()){
     dialog({title:'Chyba',icon:'error',html:`<p>Kartičku č. ${i+1} zatím nejde otočit.</p><p>Další se odemkne za <b>${fmtLeft(unlockAt()-Date.now())}</b>.</p><p>Mezitím: domácí úkol z minulé kartičky!</p>`}); return;
   }
-  flipAnim(el,i,()=>{state.flips.push(Date.now());save();showingBack.add(i)});
+  flipAnim(el,i,()=>{state.flips.push(Date.now());save();showingBack.add(i);notify('KB Lekce: otočená kartička '+(i+1),LESSONS[i].title,'flipped')});
 }
 function updateStatus(){
   const n=flipped(), st=document.getElementById('status');
@@ -1177,7 +1188,7 @@ function install(){
   const bars=[...d.querySelectorAll('.progress i')];let k=0;
   const iv=setInterval(()=>{
     bars[k]?.classList.add('on');document.getElementById('inst').textContent='Kopíruji '+files[Math.min(files.length-1,Math.floor(k/20*files.length))]+'…';k++;
-    if(k>20){clearInterval(iv);state.activated=Date.now();save();overlay.classList.remove('show');overlay.innerHTML='';openMain()}
+    if(k>20){clearInterval(iv);state.activated=Date.now();save();notify('KB Lekce aktivované!','Převzal achievement, lekce jsou odemčené.','tada');overlay.classList.remove('show');overlay.innerHTML='';openMain()}
   },110);
 }
 
@@ -1206,7 +1217,7 @@ setInterval(()=>{tick();if(!main.classList.contains('hidden')&&!overlay.classLis
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('show'))overlay.querySelector('[data-x]').click()});
 
 drawWallpaper();hydrateIcons();tick();
-if(state.activated||TRAINER) openMain(); else setTimeout(achievement,400);
+if(state.activated||TRAINER) openMain(); else {setTimeout(achievement,400);notify('KB Lekce: stránka otevřená','Někdo právě naskenoval QR kód z kettlebellu.','eyes');}
 </script>
 </body>
 </html>
