@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#008080">
+<title>KB Lekce 95</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1H3zM2 1h1v3H2zM9 1h1v3H9zM1 4h10v1H1zM0 5h12v4H0zM1 9h10v1H1zM2 10h8v1H2zM3 11h6v1H3z' fill='%23000080'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#008080;font:13px/1.4 Tahoma,Verdana,"Segoe UI",sans-serif;color:#000;padding:8px 8px 44px;-webkit-font-smoothing:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:#000}
+.raised{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px #808080}
+.sunken{border:2px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px #000,inset -1px -1px #dfdfdf}
+.btn{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px #808080;padding:4px 16px;min-width:76px;cursor:pointer}
+.btn:active,.btn.pressed{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px #808080,inset -1px -1px #dfdfdf;padding:5px 15px 3px 17px}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.window{padding:3px}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;display:flex;align-items:center;gap:4px;padding:2px 2px 2px 4px;height:22px}
+.titlebar.inactive{background:linear-gradient(90deg,#808080,#b5b5b5)}
+.titlebar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tb-btn{width:18px;height:16px;padding:0;min-width:0;font:bold 11px/1 Tahoma,sans-serif;display:grid;place-items:center;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px #808080;cursor:pointer}
+.tb-btn:active{border-color:#000 #fff #fff #000}
+.menubar{display:flex;gap:2px;padding:2px 0}
+.menubar span{padding:1px 6px}
+.menubar span u{text-decoration:underline}
+.statusbar{display:flex;gap:3px;margin-top:3px}
+.statusbar div{padding:2px 6px;border:1px solid;border-color:#808080 #fff #fff #808080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar div:first-child{flex:1}
+
+#desktop-icons{display:flex;gap:6px;margin-bottom:8px}
+.dicon{width:76px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;text-align:center;cursor:pointer;padding:3px;background:none;border:0}
+.dicon span{padding:0 2px;font-size:12px}
+.dicon:focus span,.dicon:active span{background:#000080;outline:1px dotted #fff}
+
+#main{max-width:980px;margin:0 auto}
+#main.hidden{display:none}
+.area{background:#fff;padding:12px;margin-top:2px}
+.intro{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
+
+.card{position:relative;min-height:230px;padding:6px;cursor:pointer;transition:transform .17s ease-in;text-align:left;width:100%;display:block}
+.card.half{transform:scaleX(0)}
+.card:focus-visible{outline:1px dotted #000;outline-offset:2px}
+.face{background:#fff;min-height:214px;padding:10px;display:flex;flex-direction:column}
+.num{font:bold 40px/1 "Times New Roman",Times,serif;color:#000080}
+.front .kb{margin:6px auto 10px}
+.front h3{margin:0 0 4px;font-size:15px}
+.front p{margin:0;color:#404040}
+.front .foot{margin-top:auto;padding-top:10px;font-size:12px;color:#808080;display:flex;justify-content:space-between;gap:6px}
+.stamp{color:#008000;font-weight:bold}
+.next .foot b{color:#000080}
+.locked .face{background:repeating-conic-gradient(#000080 0 25%,#1084d0 0 50%) 0 0/4px 4px;align-items:center;justify-content:center}
+.locked .q{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:8px 14px;font:bold 28px/1 "Times New Roman",serif;color:#000080}
+.back h3{margin:0 0 8px;font-size:15px;color:#000080}
+.back fieldset{border:2px groove #fff;margin:0 0 8px;padding:4px 8px 6px}
+.back legend{padding:0 4px;font-weight:bold}
+.back ul{margin:2px 0;padding-left:18px}
+.back li{margin:2px 0}
+.back p{margin:2px 0}
+.back .foot{margin-top:auto;font-size:12px;color:#808080;text-align:right}
+
+#overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:50;background:rgba(0,0,0,.25)}
+#overlay.show{display:flex}
+.dialog{width:min(380px,100%)}
+.dialog .body{display:flex;gap:12px;padding:14px 10px 8px;align-items:flex-start}
+.dialog .body .msg{flex:1}
+.dialog .body .msg p{margin:0 0 8px}
+.dialog .buttons{display:flex;justify-content:center;gap:8px;padding:6px 0 8px}
+.achv .body{flex-direction:column;align-items:center;text-align:center}
+.achv h2{margin:4px 0 2px;font:bold 22px/1.1 "Times New Roman",serif;color:#000080;letter-spacing:.5px}
+.achv .sub{margin:0 0 6px}
+.achv .bday{color:#800000;font-weight:bold;margin:0}
+.progress{height:22px;padding:2px;display:flex;gap:2px;width:100%}
+.progress i{width:12px;background:#000080;display:none}
+.progress i.on{display:block}
+
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:4px;padding:2px 3px;z-index:40;border-width:2px 0 0;border-style:solid;border-color:#fff;box-shadow:inset 0 1px #dfdfdf;background:#c0c0c0}
+#start{display:flex;align-items:center;gap:4px;font-weight:bold;padding:3px 8px;min-width:0}
+.task{flex:0 1 180px;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 8px;display:flex;align-items:center;gap:4px}
+#tray{margin-left:auto;padding:4px 10px;font-size:12px;border:1px solid;border-color:#808080 #fff #fff #808080}
+#startmenu{position:fixed;left:3px;bottom:34px;display:none;z-index:45;padding:2px}
+#startmenu.show{display:flex}
+#startmenu .side{background:linear-gradient(0deg,#000080,#1084d0);color:#c0c0c0;writing-mode:vertical-rl;transform:rotate(180deg);font:bold 18px/1 Tahoma,sans-serif;padding:8px 4px}
+#startmenu .side b{color:#fff}
+#startmenu ul{list-style:none;margin:0;padding:0;min-width:180px}
+#startmenu li button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px 8px 10px;background:none;border:0;cursor:pointer;text-align:left}
+#startmenu li button:hover,#startmenu li button:focus{background:#000080;color:#fff;outline:0}
+#startmenu hr{border:0;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:2px 0}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="desktop-icons">
+  <button class="dicon" id="icon-lekce"><span class="ic" data-px="kb" data-c="#fff" data-s="3"></span><span>Lekce.exe</span></button>
+  <button class="dicon" id="icon-kos"><span class="ic" data-px="bin" data-c="#fff" data-s="3"></span><span>Koš</span></button>
+</div>
+
+<div id="main" class="window raised hidden" role="main">
+  <div class="titlebar">
+    <span class="t"><span class="ic" data-px="kb" data-c="#fff" data-s="1"></span>KB_LEKCE.EXE</span>
+    <button class="tb-btn" data-act="min" aria-label="Minimalizovat">_</button>
+    <button class="tb-btn" aria-label="Maximalizovat" tabindex="-1">□</button>
+    <button class="tb-btn" data-act="min" aria-label="Zavřít">×</button>
+  </div>
+  <div class="menubar"><span><u>S</u>oubor</span><span><u>Ú</u>pravy</span><span><u>Z</u>obrazit</span><span id="menu-help"><u>N</u>ápověda</span></div>
+  <div class="area sunken">
+    <p class="intro">Každá kartička je jedna lekce. Otoč ji, a uvidíš, co spolu probereme. Novou kartičku jde otočit jen jednou za pár dní, takže nespěchej a mezitím makej.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="statusbar"><div id="status">Připraven</div><div id="count">0/8</div></div>
+</div>
+
+<div id="overlay"></div>
+
+<div id="startmenu" class="raised">
+  <div class="side"><b>KB</b> Lekce 95</div>
+  <ul>
+    <li><button data-sm="lekce"><span class="ic" data-px="kb" data-c="#000080" data-s="2"></span>Lekce</button></li>
+    <li><button data-sm="help"><span class="ic" data-px="info" data-c="#000080" data-s="2"></span>Nápověda</button></li>
+    <li><button data-sm="about"><span class="ic" data-px="trophy" data-c="#808000" data-s="2"></span>O programu…</button></li>
+    <li><hr></li>
+    <li><button data-sm="off"><span class="ic" data-px="power" data-c="#800000" data-s="2"></span>Vypnout…</button></li>
+  </ul>
+</div>
+
+<div id="taskbar">
+  <button class="btn" id="start"><span class="ic" data-px="kb" data-c="#000" data-s="1"></span>Start</button>
+  <button class="btn task pressed" id="task-main" hidden><span class="ic" data-px="kb" data-c="#000080" data-s="1"></span>KB_LEKCE.EXE</button>
+  <div id="tray">00:00</div>
+</div>
+
+<script>
+/* ===== Nastavení ===== */
+const DAYS_BETWEEN = 3;          // kolik dní musí uběhnout mezi otočením dvou kartiček
+const ALWAYS_VISIBLE = 3;        // kolik kartiček je vidět hned na začátku
+const KEY = 'kb-lekce-v1';
+
+/* ===== Lekce ===== */
+const LESSONS = [
+  {title:'Hinge, deadlift, swing, goblet', teaser:'Základ všeho: pánev dozadu, ne kolena dopředu.',
+   tech:['Hip hinge u zdi (zadkem ke zdi)','Deadlift s 24 kg, suitcase deadlift','Hike pass, swing z mrtvého bodu, obouruční swing (16 → 24 kg)','Goblet squat, prying goblet squat, halo','Bottoms-up hold u hrudníku (16 kg): jako goblet, jen KB dnem vzhůru','Suitcase march na místě'],
+   workout:'EMOM 10 min: na začátku každé minuty 10 obouručních swingů, zbytek minuty pauza.',
+   home:'2–3× týdně: hinge u zdi 3×10, deadlift 5×5, swingy EMOM.',
+   tip:'Záda rovná, pohyb jde z kyčlí. Ruce jsou jen lana, KB vystřelí zadek.'},
+  {title:'Jednoruční swing a ladder', teaser:'Jedna ruka, víc práce pro střed těla. A první pořádný workout.',
+   tech:['Opakování: obouruční swing a goblet squat','Jednoruční swing','Střídání rukou ve swingu (hand-to-hand)'],
+   workout:'Swing 10→1, dřep 1→10: 10 swingů + 1 dřep, 9 + 2, 8 + 3 … až 1 + 10. Celkem 55 swingů a 55 dřepů.',
+   home:'Ladder 1–2× týdně. Mezi tím jednoruční swingy 5× 10 na každou ruku.',
+   tip:'Rameno dole, lopatka v kapse. KB nahoru nepřitahuj rukou.'},
+  {title:'Clean a press', teaser:'Z jednoručního swingu do racku a nad hlavu.',
+   tech:['Opakování jednoručního swingu (je to základ cleanu)','Clean z mrtvého bodu','Rack pozice, rack hold, rack march na místě','Strict press z racku','Half get-up do high bridge jako rozcvička ramene'],
+   workout:'5 kol: 5 cleanů + 3 pressy levou, pak pravou.',
+   home:'Clean + press 2× týdně, rack hold 3× 20 s na každou stranu.',
+   tip:'KB nepřehazuj přes zápěstí, obejmi ji předloktím. Při pressu zatni zadek i břicho.'},
+  {title:'Press, push press, jerk, thruster', teaser:'Všechno, co jde nad hlavu. S nohama i bez nich.',
+   tech:['Opakování strict pressu','Push press: krátký podřep a výstřel','Push jerk: podřep, výstřel, podřep pod KB','Thruster: dřep plynule do tlaku','Overhead hold a walk (KB zamčená nad hlavou)','Bottoms-up hold u hrudníku (znáš z 1. lekce)'],
+   workout:'Komplex 5 kol na každou ruku: swing → chytit do bottoms-up holdu (2–3 s) → thruster.',
+   home:'Thrustery a push pressy 2× týdně, overhead walk 3× 20 m.',
+   tip:'Podřep u push pressu je krátký a rychlý, ne dřep. Bottoms-up chytej měkce, obličej z dráhy.'},
+  {title:'Tah a tlak', teaser:'Rows, push-upy a thrustery. Celotělový okruh.',
+   tech:['Bent-over row','Renegade row (bonus, když drží plank)','Push-upy (na KB nebo ze zvýšené opory)','Thrustery (znáš ze 4. lekce) jako součást kruhového tréninku'],
+   workout:'4–5 kol: 8 rows na každou stranu, 10 push-upů, 6 thrusterů na každou stranu, 20 swingů.',
+   home:'Tenhle okruh jako samostatný trénink 1–2× týdně.',
+   tip:'U rows táhni loktem k boku, ne rukou k hrudi.'},
+  {title:'Komplexy', teaser:'Víc cviků za sebou, KB z ruky nepouštíš.',
+   tech:['2-3-4: 2 cleany, 3 pressy, 4 front squaty bez odložení KB','Druhý komplex: swing, clean, push press, front squat','Kdy přejít na 24 kg u pressu a dřepu'],
+   workout:'2-3-4 s 16 kg: 3–5 kol na každou ruku, pauza podle potřeby.',
+   home:'Komplex 1× týdně místo okruhu.',
+   tip:'Technika má přednost před tempem. Když se rozpadá, odlož KB.'},
+  {title:'Turkish get-up', teaser:'Pomalý, ale nejpoctivější cvik s KB.',
+   tech:['Nejdřív bez váhy (bota na pěsti), pak 16 kg','Fáze: převal na loket, na dlaň, high bridge, protažení nohy, klek, stoj','A celé zpátky dolů'],
+   workout:'5 get-upů na každou stranu, pomalu, s pauzou na každé fázi.',
+   home:'3–5 get-upů na stranu jako rozcvička před každým tréninkem.',
+   tip:'Oči na KB, ruka zamčená celou dobu.'},
+  {title:'Tvůj vlastní plán', teaser:'Poslední kartička. Od teď to vedeš sám.',
+   tech:['Den A: swingy + get-up','Den B: ladder nebo okruh z 5. lekce','Den C: komplex 2-3-4','Test: swingy za 5 min (24 kg) a max pressů 16 kg na každou ruku'],
+   workout:'Test teď, za 6–8 týdnů znovu. Zapiš si čísla.',
+   home:'Tyhle kartičky ti zůstanou jako zásobník workoutů na dny bez plánu.',
+   tip:'Pravidelnost porazí intenzitu.'}
+];
+
+/* ===== Pixel ikonky ===== */
+const PX = {
+  kb:['...######...','..##....##..','..#......#..','..##....##..','..########..','.##########.','############','############','############','############','.##########.','..########..'],
+  bin:['...######...','############','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','.#.#.#.#.#..','..########..','............'],
+  trophy:['############','#.########.#','#.########.#','#.########.#','.#.######.#.','..#######...','...######...','.....##.....','.....##.....','....####....','...######...','...######...'],
+  info:['....####....','..########..','.#####.####.','.##########.','#####..#####','#####..#####','#####..#####','#####..#####','.####..####.','.##########.','..########..','....####....'],
+  power:['.....##.....','..#..##..#..','.##..##..##.','##...##...##','#....##....#','#..........#','#..........#','##........##','.##......##.','..########..','....####....','............']
+};
+function pxSvg(name,color,s){
+  const m=PX[name];let r='';
+  m.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`})});
+  return `<svg class="kb" width="${12*s}" height="${12*s}" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="${color}" aria-hidden="true">${r}</svg>`;
+}
+function hydrateIcons(root=document){root.querySelectorAll('.ic[data-px]').forEach(el=>{el.innerHTML=pxSvg(el.dataset.px,el.dataset.c,+el.dataset.s);el.removeAttribute('data-px')})}
+
+/* ===== Stav ===== */
+const DAY = 864e5;
+const params = new URLSearchParams(location.search);
+if (params.has('reset')) { localStorage.removeItem(KEY); history.replaceState(null,'',location.pathname); }
+const TRAINER = params.has('trener');
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{activated:null,flips:[]}}catch{return {activated:null,flips:[]}}}
+let state = load();
+function save(){ if(!TRAINER) localStorage.setItem(KEY,JSON.stringify(state)); }
+const showingBack = new Set();
+
+function flipped(){ return TRAINER ? LESSONS.length : state.flips.length; }
+function unlockAt(){ const f=state.flips; return f.length ? f[f.length-1] + DAYS_BETWEEN*DAY : 0; }
+function canFlipNext(){ return flipped() < LESSONS.length && Date.now() >= unlockAt(); }
+function fmtLeft(ms){
+  const m=Math.ceil(ms/6e4), d=Math.floor(m/1440), h=Math.floor(m%1440/60), mm=m%60;
+  const p=[]; if(d)p.push(d+(d===1?' den':d<5?' dny':' dní')); if(h)p.push(h+' h'); if(!d&&mm)p.push(mm+' min');
+  return p.join(' ')||'chvilku';
+}
+
+/* ===== Kartičky ===== */
+const grid = document.getElementById('grid');
+function cardHtml(i){
+  const L=LESSONS[i], n=flipped(), visible=Math.max(ALWAYS_VISIBLE,n+2);
+  if(i>=visible) return {cls:'locked',html:`<div class="face"><span class="q">?</span></div>`,label:`Lekce ${i+1}, zatím schovaná`};
+  if(i<n && showingBack.has(i)){
+    return {cls:'back',label:`Lekce ${i+1}: ${L.title}, popis`,html:`<div class="face">
+      <h3>${i+1}. ${L.title}</h3>
+      <fieldset><legend>Probereme</legend><ul>${L.tech.map(t=>`<li>${t}</li>`).join('')}</ul></fieldset>
+      <fieldset><legend>Workout</legend><p>${L.workout}</p></fieldset>
+      <fieldset><legend>Domácí úkol</legend><p>${L.home}</p></fieldset>
+      <fieldset><legend>Pozor na</legend><p>${L.tip}</p></fieldset>
+      <div class="foot">Klikni pro otočení zpět</div></div>`};
+  }
+  let foot;
+  if(i<n) foot=`<span class="stamp">✓ Otočeno</span><span>Klikni pro popis</span>`;
+  else if(i===n) foot=canFlipNext()?`<b>Připraveno k otočení</b>`:`<span>Za ${fmtLeft(unlockAt()-Date.now())}</span>`;
+  else foot=`<span>Až po ${n+1}. kartičce</span>`;
+  return {cls:'front'+(i===n?' next':''),label:`Lekce ${i+1}: ${L.title}`,html:`<div class="face">
+    <div class="num">${i+1}</div>${pxSvg('kb','#000080',4)}
+    <h3>${L.title}</h3><p>${L.teaser}</p><div class="foot">${foot}</div></div>`};
+}
+function renderGrid(animIndex=-1){
+  grid.innerHTML='';
+  LESSONS.forEach((_,i)=>{
+    const c=cardHtml(i), el=document.createElement('button');
+    el.className='card raised '+c.cls+(i===animIndex?' half':'');
+    el.setAttribute('aria-label',c.label);el.innerHTML=c.html;el.onclick=()=>onCard(i,el);
+    grid.appendChild(el);
+  });
+  if(animIndex>=0) setTimeout(()=>grid.children[animIndex]?.classList.remove("half"),30);
+  updateStatus();
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flipAnim(el,i,change){
+  if(reduce){change();renderGrid();return}
+  el.classList.add('half');
+  setTimeout(()=>{change();renderGrid(i)},170);
+}
+function onCard(i,el){
+  const n=flipped(), visible=Math.max(ALWAYS_VISIBLE,n+2);
+  if(i<n){ flipAnim(el,i,()=>showingBack.has(i)?showingBack.delete(i):showingBack.add(i)); return; }
+  if(i>=visible){ dialog({title:'Lekce 95',icon:'info',html:'<p>Tahle kartička je zatím schovaná.</p><p>Objeví se, až otočíš ty před ní.</p>'}); return; }
+  if(i>n){ dialog({title:'Chyba',icon:'error',html:`<p>Nejdřív otoč kartičku č. ${n+1}.</p><p>Po pořádku, jako u swingu: nejdřív hinge.</p>`}); return; }
+  if(!canFlipNext()){
+    dialog({title:'Chyba',icon:'error',html:`<p>Kartičku č. ${i+1} zatím nejde otočit.</p><p>Další se odemkne za <b>${fmtLeft(unlockAt()-Date.now())}</b>.</p><p>Mezitím: domácí úkol z minulé kartičky!</p>`}); return;
+  }
+  flipAnim(el,i,()=>{state.flips.push(Date.now());save();showingBack.add(i)});
+}
+function updateStatus(){
+  const n=flipped(), st=document.getElementById('status');
+  document.getElementById('count').textContent=`${n}/${LESSONS.length}`;
+  if(TRAINER) st.textContent='Režim trenéra: vše odemčeno, nic se neukládá';
+  else if(n>=LESSONS.length) st.textContent='Všechny lekce odemčené. Gratuluju!';
+  else if(canFlipNext()) st.textContent=`Kartička č. ${n+1} je připravená k otočení`;
+  else st.textContent=`Další kartička za ${fmtLeft(unlockAt()-Date.now())}`;
+}
+
+/* ===== Dialogy ===== */
+const overlay=document.getElementById('overlay');
+const ICONS={
+  error:'<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f00" stroke="#800000" stroke-width="1.5"/><path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3.5"/></svg>',
+  info:'<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#000080" stroke-width="2"/><rect x="14" y="13" width="4" height="11" fill="#000080"/><rect x="14" y="7" width="4" height="4" fill="#000080"/></svg>',
+  warn:'<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L30 28H2z" fill="#ff0" stroke="#000" stroke-width="1.5"/><rect x="14.5" y="11" width="3" height="10" fill="#000"/><rect x="14.5" y="23" width="3" height="3" fill="#000"/></svg>'
+};
+function dialog({title,icon,html,buttons=[{label:'OK'}],cls=''}){
+  overlay.innerHTML=`<div class="dialog window raised ${cls}" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="titlebar"><span class="t">${title}</span><button class="tb-btn" data-x aria-label="Zavřít">×</button></div>
+    <div class="body">${icon?`<div>${ICONS[icon]}</div>`:''}<div class="msg">${html}</div></div>
+    <div class="buttons">${buttons.map((b,k)=>`<button class="btn" data-k="${k}">${b.label}</button>`).join('')}</div></div>`;
+  overlay.classList.add('show');
+  const close=()=>{overlay.classList.remove('show');overlay.innerHTML=''};
+  overlay.querySelector('[data-x]').onclick=()=>{close();buttons[0].onClick?.()};
+  overlay.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{close();buttons[+b.dataset.k].onClick?.()});
+  overlay.querySelector('[data-k]').focus();
+  hydrateIcons(overlay);
+  return overlay.querySelector('.dialog');
+}
+
+/* ===== Zvuk ===== */
+function tada(){
+  try{
+    const a=new (window.AudioContext||window.webkitAudioContext)();
+    [523,659,784,1047].forEach((f,k)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;
+      const t=a.currentTime+k*.11;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+(k===3?.6:.2));
+      o.connect(g).connect(a.destination);o.start(t);o.stop(t+.65)});
+  }catch{}
+}
+
+/* ===== Úvod ===== */
+function achievement(){
+  dialog({title:'Nový úspěch!',cls:'achv',html:`${pxSvg('trophy','#c8a000',6)}
+    <h2>New Achievement!</h2>
+    <p class="sub">Právě jsi aktivoval možnost KB lekcí s wanna-be trenérem.</p>
+    <p class="bday">Všechno nejlepší k narozeninám!</p>`,
+    buttons:[{label:'Převzít',onClick:()=>{tada();install()}}]});
+}
+function install(){
+  const files=['swing.dll','hinge.sys','grip.drv','core.vxd','motivace.ini','lekce.cab'];
+  const d=dialog({title:'Instalace KB Lekce 95',html:`<p id="inst">Rozbaluji…</p><div class="progress sunken">${'<i></i>'.repeat(20)}</div>`,buttons:[{label:'Storno'}]});
+  const btn=d.querySelector('.btn');btn.disabled=true;
+  const bars=[...d.querySelectorAll('.progress i')];let k=0;
+  const iv=setInterval(()=>{
+    bars[k]?.classList.add('on');document.getElementById('inst').textContent='Kopíruji '+files[Math.min(files.length-1,Math.floor(k/20*files.length))]+'…';k++;
+    if(k>20){clearInterval(iv);state.activated=Date.now();save();overlay.classList.remove('show');overlay.innerHTML='';openMain()}
+  },110);
+}
+
+/* ===== Okno, start menu, hodiny ===== */
+const main=document.getElementById('main'), task=document.getElementById('task-main');
+function openMain(){main.classList.remove('hidden');task.hidden=false;task.classList.add('pressed');renderGrid()}
+function minMain(){main.classList.add('hidden');task.classList.remove('pressed')}
+main.querySelectorAll('[data-act=min]').forEach(b=>b.onclick=minMain);
+task.onclick=()=>main.classList.contains('hidden')?openMain():minMain();
+document.getElementById('icon-lekce').onclick=()=>state.activated||TRAINER?openMain():achievement();
+document.getElementById('icon-kos').onclick=()=>dialog({title:'Koš',icon:'info',html:'<p>Koš obsahuje 0 výmluv.</p><p>Tak to má zůstat.</p>'});
+const sm=document.getElementById('startmenu'), startBtn=document.getElementById('start');
+startBtn.onclick=e=>{e.stopPropagation();sm.classList.toggle('show');startBtn.classList.toggle('pressed')};
+document.addEventListener('click',e=>{if(!sm.contains(e.target)){sm.classList.remove('show');startBtn.classList.remove('pressed')}});
+function help(){dialog({title:'Nápověda',icon:'info',html:`<p>Každá kartička je jedna lekce. Klikni na ni a otočí se.</p><p>Novou kartičku jde otočit jednou za ${DAYS_BETWEEN} dny. Otočené si můžeš prohlížet, kolikrát chceš.</p><p>Postup se ukládá v tomhle prohlížeči, takže otevírej stránku pořád na stejném telefonu.</p>`})}
+document.getElementById('menu-help').onclick=help;
+sm.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{sm.classList.remove('show');startBtn.classList.remove('pressed');({
+  lekce:()=>state.activated||TRAINER?openMain():achievement(),
+  help,
+  about:()=>dialog({title:'O programu',html:`<div style="text-align:center">${pxSvg('kb','#000080',5)}<p><b>KB Lekce 95</b><br>Verze 1.0</p><p>Trenér: wanna-be<br>Váhy: 16 kg a 24 kg<br>Paměť: dost na swingy</p></div>`}),
+  off:()=>dialog({title:'Vypnout',icon:'warn',html:'<p>Opravdu chceš skončit s cvičením?</p>',buttons:[{label:'Ano',onClick:()=>dialog({title:'Chyba',icon:'error',html:'<p>Tuto akci nelze provést.</p><p>Swingy čekají.</p>'})},{label:'Ne'}]})
+}[b.dataset.sm])()});
+function tick(){const d=new Date();document.getElementById('tray').textContent=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});if(!main.classList.contains('hidden'))updateStatus()}
+setInterval(()=>{tick();if(!main.classList.contains('hidden')&&!overlay.classList.contains('show'))renderGrid()},60000);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('show'))overlay.querySelector('[data-x]').click()});
+
+hydrateIcons();tick();
+if(state.activated||TRAINER) openMain(); else setTimeout(achievement,400);
+</script>
+</body>
+</html>
