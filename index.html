@@ -109,6 +109,8 @@ button{font:inherit;color:#000}
 .achv h2{margin:4px 0 2px;font:bold 22px/1.1 "Times New Roman",serif;color:#000080;letter-spacing:.5px}
 .achv .sub{margin:0 0 6px}
 .achv .bday{color:#800000;font-weight:bold;margin:0}
+.pw{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pw input{font:inherit;padding:3px 4px;width:120px;background:#fff;outline:none}
 .progress{height:22px;padding:2px;display:flex;gap:2px;width:100%}
 .progress i{width:12px;background:#000080;display:none}
 .progress i.on{display:block}
@@ -145,7 +147,7 @@ button{font:inherit;color:#000}
   </div>
   <div class="menubar"><span><u>S</u>oubor</span><span><u>Ú</u>pravy</span><span><u>Z</u>obrazit</span><span id="menu-help"><u>N</u>ápověda</span></div>
   <div class="area sunken">
-    <p class="intro">Každá kartička je jedna lekce. Otoč ji, a uvidíš, co spolu probereme. Novou kartičku jde otočit jen jednou za pár dní, takže nespěchej a mezitím makej.</p>
+    <p class="intro">Každá kartička je jedna lekce. Otoč ji, a uvidíš, co spolu probereme. První je odemčená. Heslo k další dostaneš ode mě, až na ni přijde čas. Mezitím makej.</p>
     <div class="grid" id="grid"></div>
   </div>
   <div class="statusbar"><div id="status">Připraven</div><div id="count">0/8</div></div>
@@ -173,7 +175,9 @@ button{font:inherit;color:#000}
 
 <script>
 /* ===== Nastavení ===== */
-const DAYS_BETWEEN = 3;          // kolik dní musí uběhnout mezi otočením dvou kartiček
+// Hesla lekcí 2–8 (otisky SHA-256 z 'kb-lekce:<číslo lekce>:<heslo>', prvních 16 znaků).
+// Nové heslo: python -c "import hashlib;print(hashlib.sha256(b'kb-lekce:4:1624').hexdigest()[:16])"
+const CODE_HASHES = ["a01f925ccd421047", "2daacdd5b6f8ea99", "e324b0814c75fb82", "f029236ca4251e30", "82b08baaf7b1d3f9", "ed8ad2528ec464f3", "1a08ecf1a21e6bbe"];
 const ALWAYS_VISIBLE = 3;        // kolik kartiček je vidět hned na začátku
 const KEY = 'kb-lekce-v1';
 
@@ -1075,13 +1079,11 @@ function notify(title,msg,tags){
 }
 const showingBack = new Set();
 
-function flipped(){ return TRAINER ? LESSONS.length : state.flips.length; }
-function unlockAt(){ const f=state.flips; return f.length ? f[f.length-1] + DAYS_BETWEEN*DAY : 0; }
-function canFlipNext(){ return flipped() < LESSONS.length && Date.now() >= unlockAt(); }
-function fmtLeft(ms){
-  const m=Math.ceil(ms/6e4), d=Math.floor(m/1440), h=Math.floor(m%1440/60), mm=m%60;
-  const p=[]; if(d)p.push(d+(d===1?' den':d<5?' dny':' dní')); if(h)p.push(h+' h'); if(!d&&mm)p.push(mm+' min');
-  return p.join(' ')||'chvilku';
+// Lekce 1 je odemčená vždy, každá další přibude po zadání hesla (state.flips = časy odemčení).
+function flipped(){ return TRAINER ? LESSONS.length : Math.min(LESSONS.length, 1 + state.flips.length); }
+async function codeHash(i,code){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`kb-lekce:${i+1}:${code}`));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
 }
 
 /* ===== Kartičky ===== */
@@ -1099,8 +1101,8 @@ function cardHtml(i){
       <div class="foot">Klikni pro otočení zpět</div></div>`};
   }
   let foot;
-  if(i<n) foot=`<span class="stamp">✓ Otočeno</span><span>Klikni pro popis</span>`;
-  else if(i===n) foot=canFlipNext()?`<b>Připraveno k otočení</b>`:`<span>Za ${fmtLeft(unlockAt()-Date.now())}</span>`;
+  if(i<n) foot=`<span class="stamp">✓ Odemčeno</span><span>Klikni pro popis</span>`;
+  else if(i===n) foot=`<b>🔒 Zadej heslo</b>`;
   else foot=`<span>Až po ${n+1}. kartičce</span>`;
   return {cls:'front'+(i===n?' next':''),label:`Lekce ${i+1}: ${L.title}`,html:`<div class="face">
     <div class="num">${i+1}</div>${pxSvg('kb','#000080',4)}
@@ -1125,21 +1127,39 @@ function flipAnim(el,i,change){
 }
 function onCard(i,el){
   const n=flipped(), visible=Math.max(ALWAYS_VISIBLE,n+2);
-  if(i<n){ flipAnim(el,i,()=>showingBack.has(i)?showingBack.delete(i):showingBack.add(i)); return; }
-  if(i>=visible){ dialog({title:'Lekce 95',icon:'info',html:'<p>Tahle kartička je zatím schovaná.</p><p>Objeví se, až otočíš ty před ní.</p>'}); return; }
-  if(i>n){ dialog({title:'Chyba',icon:'error',html:`<p>Nejdřív otoč kartičku č. ${n+1}.</p><p>Po pořádku, jako u swingu: nejdřív hinge.</p>`}); return; }
-  if(!canFlipNext()){
-    dialog({title:'Chyba',icon:'error',html:`<p>Kartičku č. ${i+1} zatím nejde otočit.</p><p>Další se odemkne za <b>${fmtLeft(unlockAt()-Date.now())}</b>.</p><p>Mezitím: domácí úkol z minulé kartičky!</p>`}); return;
+  if(i<n){
+    if(i===0 && !state.seen1 && !showingBack.has(0)){ state.seen1=Date.now(); save(); notify('KB Lekce: otevřená kartička 1',LESSONS[0].title,'flipped'); }
+    flipAnim(el,i,()=>showingBack.has(i)?showingBack.delete(i):showingBack.add(i)); return;
   }
-  flipAnim(el,i,()=>{state.flips.push(Date.now());save();showingBack.add(i);notify('KB Lekce: otočená kartička '+(i+1),LESSONS[i].title,'flipped')});
+  if(i>=visible){ dialog({title:'Lekce 95',icon:'info',html:'<p>Tahle kartička je zatím schovaná.</p><p>Objeví se, až odemkneš ty před ní.</p>'}); return; }
+  if(i>n){ dialog({title:'Chyba',icon:'error',html:`<p>Nejdřív odemkni kartičku č. ${n+1}.</p><p>Po pořádku, jako u swingu: nejdřív hinge.</p>`}); return; }
+  askCode(i,el);
+}
+function askCode(i,el){
+  let inp;
+  const ok=async()=>{
+    const code=inp.value.trim();
+    if(code && await codeHash(i,code)===CODE_HASHES[i-1]){
+      tada();
+      flipAnim(el,i,()=>{state.flips.push(Date.now());save();showingBack.add(i);notify('KB Lekce: odemčená lekce '+(i+1),LESSONS[i].title,'unlock')});
+    } else {
+      dialog({title:'Chyba',icon:'error',html:`<p>Neplatné heslo.</p><p>Heslo k lekci č. ${i+1} dostaneš od trenéra, až na ni přijde čas.</p>`,
+        buttons:[{label:'Zkusit znovu',onClick:()=>askCode(i,el)},{label:'Storno'}]});
+    }
+  };
+  const d=dialog({title:`Lekce ${i+1}: Přihlášení`,icon:'warn',
+    html:`<p>Lekce č. ${i+1} je chráněná heslem.</p><label class="pw">Heslo: <input class="sunken" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>`,
+    buttons:[{label:'OK',onClick:ok},{label:'Storno'}]});
+  inp=d.querySelector('input');
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();d.querySelector('[data-k="0"]').click()}});
+  inp.focus();
 }
 function updateStatus(){
   const n=flipped(), st=document.getElementById('status');
   document.getElementById('count').textContent=`${n}/${LESSONS.length}`;
   if(TRAINER) st.textContent='Režim trenéra: vše odemčeno, nic se neukládá';
   else if(n>=LESSONS.length) st.textContent='Všechny lekce odemčené. Gratuluju!';
-  else if(canFlipNext()) st.textContent=`Kartička č. ${n+1} je připravená k otočení`;
-  else st.textContent=`Další kartička za ${fmtLeft(unlockAt()-Date.now())}`;
+  else st.textContent=`Lekce č. ${n+1} čeká na heslo od trenéra`;
 }
 
 /* ===== Dialogy ===== */
@@ -1203,7 +1223,7 @@ document.getElementById('icon-kos').onclick=()=>dialog({title:'Koš',icon:'info'
 const sm=document.getElementById('startmenu'), startBtn=document.getElementById('start');
 startBtn.onclick=e=>{e.stopPropagation();sm.classList.toggle('show');startBtn.classList.toggle('pressed')};
 document.addEventListener('click',e=>{if(!sm.contains(e.target)){sm.classList.remove('show');startBtn.classList.remove('pressed')}});
-function help(){dialog({title:'Nápověda',icon:'info',html:`<p>Každá kartička je jedna lekce. Klikni na ni a otočí se.</p><p>Novou kartičku jde otočit jednou za ${DAYS_BETWEEN} dny. Otočené si můžeš prohlížet, kolikrát chceš.</p><p>Postup se ukládá v tomhle prohlížeči, takže otevírej stránku pořád na stejném telefonu.</p>`})}
+function help(){dialog({title:'Nápověda',icon:'info',html:`<p>Každá kartička je jedna lekce. Klikni na ni a otočí se.</p><p>První lekce je odemčená. Ke každé další dostaneš heslo od trenéra, až na ni přijde čas. Odemčené si můžeš prohlížet, kolikrát chceš.</p><p>Postup se ukládá v tomhle prohlížeči, takže otevírej stránku pořád na stejném telefonu.</p>`})}
 document.getElementById('menu-help').onclick=help;
 sm.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{sm.classList.remove('show');startBtn.classList.remove('pressed');({
   lekce:()=>state.activated||TRAINER?openMain():achievement(),
